@@ -1,0 +1,60 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cosc-650-core"
+version = "0.1.0"
+description = "Claude Pro adapter for the COSC-650 notebooks."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Craig Trim", email = "craigtrim@gmail.com" }]
+keywords = ["cosc-650", "education", "claude"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: OS Independent",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "build>=1.2",
+    "pytest>=8",
+    "ruff>=0.11",
+    "twine>=6",
+]
+
+[project.urls]
+Homepage = "https://github.com/craigtrim/COSC-650-CORE"
+Repository = "https://github.com/craigtrim/COSC-650-CORE"
+Issues = "https://github.com/craigtrim/COSC-650-CORE/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cosc650_core"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
