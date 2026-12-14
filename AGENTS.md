@@ -1,10 +1,10 @@
 # COSC-650 Core
 
-This repository owns the Claude Pro adapter the COSC-650 notebooks import. The notebooks are authored in the course build and delivered through Canvas course files.
+This repository owns the Claude Pro adapter the COSC-650 notebooks import. Student starters and their nbconvert readers are authored in public `craigtrim/COSC-650-LABS` (`../labs`). Canvas links to those notebooks; the private course build owns assignment requirements and instructor references.
 
 ## Local repository relationships
 
-Craig's checkout is `D:\git\cosc\650\content\core`, origin `https://github.com/craigtrim/COSC-650-CORE.git` (public). Read the parent workspace and course `AGENTS.md` files. The neighboring checkout is `../master` for the course build, notebooks and private instructor evidence. Term records under `../../terms/` are private.
+Craig's checkout is `D:\git\cosc\650\content\core`, origin `https://github.com/craigtrim/COSC-650-CORE.git` (public). Read the parent workspace and course `AGENTS.md` files. The neighboring checkouts are `../master` for the private course build and instructor evidence, and `../labs` for public student notebooks. Term records under `../../terms/` are private.
 
 ## Package and release rules
 

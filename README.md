@@ -5,7 +5,7 @@
 [![CI](https://github.com/craigtrim/COSC-650-CORE/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/craigtrim/COSC-650-CORE/actions/workflows/ci.yml)
 [![License](https://img.shields.io/pypi/l/cosc-650-core)](https://github.com/craigtrim/COSC-650-CORE/blob/master/LICENSE)
 
-The Claude Pro adapter for COSC-650, Applied LLM Systems at Maryville University. From Week 3 the course notebooks call Claude through it, signed in to each student's own Claude Pro plan through Claude Code. The notebooks are delivered in Canvas.
+The Claude Pro adapter for COSC-650, Applied LLM Systems at Maryville University. From Week 3 the course notebooks call Claude through it, signed in to each student's own Claude Pro plan through Claude Code. Student starters live in [COSC-650-LABS](https://github.com/craigtrim/COSC-650-LABS), with direct Google Colab links. Canvas holds the assignment requirements and links to those notebooks.
 
 ## Install
 
