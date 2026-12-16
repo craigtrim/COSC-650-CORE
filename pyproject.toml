@@ -4,7 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cosc-650-core"
-version = "0.1.0"
+# 0.2.0 adds create_token() and check_token(): https://github.com/craigtrim/COSC-650-CORE/issues/3
+version = "0.2.0"
 description = "Claude Pro adapter for the COSC-650 notebooks."
 readme = "README.md"
 requires-python = ">=3.11"
