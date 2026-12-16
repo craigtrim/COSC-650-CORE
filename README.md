@@ -19,13 +19,27 @@ A course notebook's first code cell installs it with `%pip install -q --upgrade 
 
 ## Sign in
 
-Install [Claude Code](https://code.claude.com/docs/en/setup) and sign in with your Claude Pro account by running `claude auth login`. In Google Colab, create a token on your own computer with `claude setup-token` and store it as the Colab secret `CLAUDE_CODE_OAUTH_TOKEN`; the notebook's first cell copies it into the environment. Check the setup with:
+Install [Claude Code](https://code.claude.com/docs/en/setup) and sign in with your Claude Pro account by running `claude auth login`. In Google Colab, create a token on your own computer with `claude setup-token` and store it as the Colab secret `CLAUDE_CODE_OAUTH_TOKEN`; the notebook's first cell copies it into the environment. If you can't run a terminal on your own computer, create the token in Colab instead (below). Check the setup with:
 
 ```bash
 python -m cosc650_core
 ```
 
 Add `--call` to send one short request, which counts against your plan.
+
+## Create a token in Colab
+
+<!-- https://github.com/craigtrim/COSC-650-CORE/issues/3 -->
+The optional notebook [`week-00/claude_pro_token.ipynb`](https://colab.research.google.com/github/craigtrim/COSC-650-LABS/blob/main/week-00/claude_pro_token.ipynb) in COSC-650-LABS installs Claude Code and runs these two functions:
+
+```python
+from cosc650_core import check_token, create_token
+
+token = create_token()
+print(check_token(token))
+```
+
+`create_token()` shows the Claude sign-in link, asks for the code the sign-in page gives you and returns the token without printing or storing it. `check_token()` replies `ready` when the token works. It runs on Linux and macOS, Colab included; on Windows, run `claude setup-token` in a terminal instead.
 
 ## Use the adapter
 
