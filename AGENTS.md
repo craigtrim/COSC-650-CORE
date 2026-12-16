@@ -17,6 +17,7 @@ Craig's checkout is `D:\git\cosc\650\content\core`, origin `https://github.com/c
   and `DEFAULT_MODEL` compatible; the notebooks use them by name.
 - The package has no runtime dependencies.
 - Keep credentials, student outputs and notebook setup out of releases.
+- `setup_token.py` is the one exception, at Craig's direction (https://github.com/craigtrim/COSC-650-CORE/issues/3): it runs Claude Code's own `claude setup-token` for students without a terminal and returns the token to the caller without printing or storing it.
 - Keep tests offline. Live Claude calls need explicit authorization.
 - Run pytest and Ruff, build the wheel and source archive, and check installation
   outside the checkout before publishing a release.

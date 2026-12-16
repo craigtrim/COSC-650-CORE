@@ -37,6 +37,50 @@ if args == ["--version"]:
     print("2.1.340 (Claude Code)")
     sys.exit(0)
 
+# `claude setup-token` for create_token(), run in a pseudo-terminal:
+# https://github.com/craigtrim/COSC-650-CORE/issues/3
+# FAKE_CLAUDE_SETUP picks ok, no-link or no-token. The link arrives in two
+# writes, split inside its query string, so a read that ends partway through
+# it must not be taken as the whole link.
+if args == ["setup-token"]:
+    import time
+
+    setup = os.environ.get("FAKE_CLAUDE_SETUP", "ok")
+    record(
+        {
+            "argv": args,
+            "saw_token": "CLAUDE_CODE_OAUTH_TOKEN" in os.environ,
+            "saw_api_key": "ANTHROPIC_API_KEY" in os.environ,
+            "term": os.environ.get("TERM"),
+            "quiet": os.environ.get("CLAUDE_CODE_DISABLE_AUTO_MEMORY"),
+        }
+    )
+    out = sys.stdout
+    out.write("\x1b[2J\x1b[HOpening the browser\n")
+    if setup == "no-link":
+        out.write("Sign-in is unavailable right now.\n")
+        out.flush()
+        sys.exit(1)
+    link = "https://claude.ai/oauth/authorize?code=true&client_id=test&state=s1"
+    split = link.index("&")
+    out.write("\x1b]8;;" + link[:split])
+    out.flush()
+    time.sleep(0.5)
+    out.write(link[split:] + "\x1b\\" + link + "\x1b]8;;\x1b\\\n")
+    out.write("Paste code here if prompted > ")
+    out.flush()
+    record({"code": sys.stdin.readline().strip()})
+    if setup == "no-token":
+        out.write("\nOAuth error: invalid code\n")
+        out.flush()
+        sys.stdin.readline()
+        sys.exit(1)
+    out.write("\nYour OAuth token (valid for 1 year):\n\n")
+    out.write("sk-ant-oat01-Test_token-0123456789abcdefABCDEF\n\n")
+    out.write("export CLAUDE_CODE_OAUTH_TOKEN=<token>\n")
+    out.flush()
+    sys.exit(0)
+
 prompt = sys.stdin.buffer.read().decode("utf-8")
 model = args[args.index("--model") + 1]
 system_file = pathlib.Path(args[args.index("--system-prompt-file") + 1])
