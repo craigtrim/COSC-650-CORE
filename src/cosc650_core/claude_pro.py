@@ -5,7 +5,9 @@ own Claude Pro login. No API key is involved, so calls count against your plan.
 
 On your own computer, install Claude Code and sign in once. In Google Colab,
 store the token printed by `claude setup-token` as a Colab secret named
-CLAUDE_CODE_OAUTH_TOKEN.
+CLAUDE_CODE_OAUTH_TOKEN. Without a terminal, create_token() in setup_token.py
+makes the same token from a notebook cell
+(https://github.com/craigtrim/COSC-650-CORE/issues/3).
 """
 
 from __future__ import annotations
@@ -308,7 +310,14 @@ def _auth_status() -> dict[str, Any] | None:
     return status if isinstance(status, dict) else None
 
 
-def _run_claude(prompt: str, system: str, model: str, timeout: float) -> dict[str, Any]:
+def _run_claude(
+    prompt: str,
+    system: str,
+    model: str,
+    timeout: float,
+    *,
+    token: str | None = None,
+) -> dict[str, Any]:
     """Run one `claude -p` request with no built-in tools, settings or saved session."""
     claude = shutil.which("claude")
     if claude is None:
@@ -330,6 +339,11 @@ def _run_claude(prompt: str, system: str, model: str, timeout: float) -> dict[st
         "--disable-slash-commands",
         "--no-session-persistence",
     ]
+    env = _child_env()
+    # check_token() passes a token that isn't saved anywhere yet
+    # (https://github.com/craigtrim/COSC-650-CORE/issues/3).
+    if token is not None:
+        env["CLAUDE_CODE_OAUTH_TOKEN"] = token
     with tempfile.TemporaryDirectory() as folder:
         # A file, because a long list of tools is too long for a command line.
         system_file = os.path.join(folder, "system.txt")
@@ -342,7 +356,7 @@ def _run_claude(prompt: str, system: str, model: str, timeout: float) -> dict[st
                     command,
                     input=prompt,
                     cwd=folder,
-                    env=_child_env(),
+                    env=env,
                     capture_output=True,
                     text=True,
                     encoding="utf-8",

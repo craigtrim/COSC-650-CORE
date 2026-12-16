@@ -4,13 +4,14 @@ import json
 import os
 import shutil
 import stat
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
 from cosc650_core import __main__ as check
-from cosc650_core import claude_pro
+from cosc650_core import check_token, claude_pro, create_token, setup_token
 
 FAKE = Path(__file__).with_name("fake_claude.py")
 
@@ -172,3 +173,114 @@ def test_check_command_fails_when_not_signed_in(fake_cli, monkeypatch, capsys):
 
     assert check.main(["--call"]) == 1
     assert "ready: no." in capsys.readouterr().out
+
+
+# create_token() and check_token(): https://github.com/craigtrim/COSC-650-CORE/issues/3
+posix_only = pytest.mark.skipif(os.name != "posix", reason="needs a pseudo-terminal")
+FAKE_LINK = "https://claude.ai/oauth/authorize?code=true&client_id=test&state=s1"
+FAKE_TOKEN = "sk-ant-oat01-Test_token-0123456789abcdefABCDEF"
+CODE = "test-code-0123#state-s1"
+
+
+@pytest.fixture
+def pasted(monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda prompt="": CODE)
+
+
+@posix_only
+def test_create_token_returns_the_token_without_printing_it(fake_cli, pasted, capsys):
+    assert create_token(link_timeout=10, token_timeout=10) == FAKE_TOKEN
+
+    started, code = fake_cli()
+    assert started == {
+        "argv": ["setup-token"],
+        "saw_token": False,
+        "saw_api_key": False,
+        "term": "xterm-256color",
+        "quiet": "1",
+    }
+    assert code == {"code": CODE}
+    shown = capsys.readouterr().out
+    assert FAKE_LINK in shown
+    assert "Paste the code from the sign-in page below" in shown
+    assert "Token created." in shown
+    assert FAKE_TOKEN not in shown
+
+
+@posix_only
+def test_create_token_reports_the_screen_when_no_link_appears(
+    fake_cli, pasted, monkeypatch
+):
+    monkeypatch.setenv("FAKE_CLAUDE_SETUP", "no-link")
+
+    with pytest.raises(RuntimeError, match="Sign-in is unavailable right now"):
+        create_token(link_timeout=1, token_timeout=1)
+
+
+@posix_only
+def test_create_token_reports_the_screen_when_no_token_comes_back(
+    fake_cli, pasted, monkeypatch
+):
+    monkeypatch.setenv("FAKE_CLAUDE_SETUP", "no-token")
+
+    with pytest.raises(RuntimeError, match="invalid code"):
+        create_token(link_timeout=10, token_timeout=1)
+    assert fake_cli()[-1] == {"code": CODE}
+
+
+@posix_only
+def test_create_token_stops_when_no_code_is_pasted(fake_cli, monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda prompt="": "  ")
+
+    with pytest.raises(RuntimeError, match="No code was pasted"):
+        create_token(link_timeout=10, token_timeout=1)
+
+
+def test_create_token_requires_claude_code(monkeypatch):
+    monkeypatch.setattr(setup_token.shutil, "which", lambda command: None)
+
+    with pytest.raises(RuntimeError, match="Install Claude Code first:"):
+        create_token()
+
+
+def test_create_token_points_windows_users_to_the_terminal(monkeypatch):
+    monkeypatch.setattr(setup_token.shutil, "which", lambda command: "claude")
+    monkeypatch.setattr(setup_token.os, "name", "nt")
+
+    with pytest.raises(RuntimeError, match="claude setup-token"):
+        create_token()
+
+
+def test_check_token_signs_the_call_in_with_the_token(fake_cli):
+    assert check_token(" test-token\n") == "Fake reply: café."
+
+    (call,) = fake_cli()
+    assert call["stdin"] == "Reply with the single word ready."
+    assert call["argv"][call["argv"].index("--model") + 1] == "sonnet"
+    assert call["env"]["CLAUDE_CODE_OAUTH_TOKEN"] == "test-token"
+    assert call["env"]["ANTHROPIC_API_KEY"] is None
+    assert call["env"]["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] == "1"
+    assert os.environ["CLAUDE_CODE_OAUTH_TOKEN"] == "test-oauth-placeholder"
+
+
+@pytest.mark.parametrize("token", [None, "", "  "])
+def test_check_token_rejects_a_missing_token(token):
+    with pytest.raises(ValueError, match="no token"):
+        check_token(token)
+
+
+def test_importing_the_package_loads_no_terminal_modules():
+    shown = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys, cosc650_core; "
+            "print(sorted({'pty', 'termios'} & set(sys.modules)))",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=Path(__file__).parent,
+    )
+
+    assert shown.stdout.strip() == "[]"
